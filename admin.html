@@ -57,7 +57,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}input,
 <label class="lbl">Minimal penarikan (Rp)</label><input class="inp" id="sMin" type="number">
 <label class="lbl">Maksimal penarikan (Rp)</label><input class="inp" id="sMax" type="number">
 <label class="lbl">Pengumuman di beranda (kosongkan untuk menyembunyikan)</label><input class="inp" id="sNote">
-<button class="btn full" id="sSave">Simpan pengaturan</button></div></div>
+<label class="lbl">Warna tombol</label><input class="inp" id="tBtn" type="color" style="height:46px;padding:4px">
+<label class="lbl">Warna background</label><input class="inp" id="tBg" type="color" style="height:46px;padding:4px">
+<label class="lbl">Warna tombol menu bawah</label><input class="inp" id="tNav" type="color" style="height:46px;padding:4px">
+<button class="btn full" id="sSave">Simpan pengaturan</button></div>
+<div class="card" style="margin-top:18px"><b>Hubungkan ke HomeNokos</b>
+<p class="d" style="color:var(--mut);font-size:13px;line-height:1.5">Saat Gmail terjual di HomeNokos, panggil fungsi <code>sold_by_email</code> dengan kunci ini supaya saldo user otomatis cair.</p>
+<label class="lbl">Kunci rahasia</label><input class="inp" id="iSec" readonly>
+<div class="acts" style="margin-top:12px"><button class="btn sm" id="iGen">Buat kunci baru</button><button class="btn sm ghost" id="iCopy">Salin contoh kode</button></div></div></div>
 </section></div>
 <div id="modal" class="mask hidden"><div class="sheet" id="sheet"></div></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -157,11 +164,22 @@ $("#wList").onclick=async e=>{
 async function loadSet(){
   const {data}=await sb.from("settings").select("value").eq("key","app").maybeSingle();const c=data?.value||{};
   $("#sPass").value=c.pass||"";$("#sPrice").value=c.price??2500;$("#sMin").value=c.min??5000;$("#sMax").value=c.max??25000;$("#sNote").value=c.notice||"";
+  const th=c.theme||{};$("#tBtn").value=th.btn||"#ffd43b";$("#tBg").value=th.bg||"#fffef6";$("#tNav").value=th.nav||"#ffd43b";
+  try{$("#iSec").value=await rpc("admin_get_secret")}catch(e){}
 }
 $("#sSave").onclick=async()=>{
-  const v={pass:$("#sPass").value.trim(),price:+$("#sPrice").value,min:+$("#sMin").value,max:+$("#sMax").value,notice:$("#sNote").value.trim()};
+  const v={pass:$("#sPass").value.trim(),price:+$("#sPrice").value,min:+$("#sMin").value,max:+$("#sMax").value,notice:$("#sNote").value.trim(),theme:{btn:$("#tBtn").value,bg:$("#tBg").value,nav:$("#tNav").value}};
   if(!v.pass||v.min<=0||v.max<v.min||v.price<0)return toast("Cek kembali isian");
   await rpc("admin_set",{p_key:"app",p_value:v});toast("Pengaturan disimpan");
+};
+$("#iGen").onclick=async()=>{
+  if(!confirm("Buat kunci baru? Kunci lama di HomeNokos berhenti berlaku."))return;
+  const a=new Uint8Array(18);crypto.getRandomValues(a);const k=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");
+  await rpc("admin_set_secret",{p:k});$("#iSec").value=k;toast("Kunci baru dibuat");
+};
+$("#iCopy").onclick=async()=>{
+  const code=`fetch("${SB_URL}/rest/v1/rpc/sold_by_email",{method:"POST",headers:{apikey:"${SB_KEY}","Content-Type":"application/json"},body:JSON.stringify({p_secret:"${$("#iSec").value}",p_emails:["nama@gmail.com"]})}).then(r=>r.json()).then(console.log)`;
+  try{await navigator.clipboard.writeText(code);toast("Contoh kode disalin")}catch(e){toast("Gagal menyalin")}
 };
 enter();
 </script>
