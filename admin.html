@@ -60,6 +60,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}input,
 <label class="lbl">Harga Gmail Captcha (kosong = default)</label><input class="inp" id="pC" type="number">
 <label class="lbl">Minimal penarikan (Rp)</label><input class="inp" id="sMin" type="number">
 <label class="lbl">Maksimal penarikan (Rp)</label><input class="inp" id="sMax" type="number">
+<label class="lbl">Buat Gmail buka (WIB)</label><input class="inp" id="mkO" type="time">
+<label class="lbl">Buat Gmail tutup (WIB)</label><input class="inp" id="mkC" type="time">
+<label class="lbl">Penarikan buka (WIB, Senin - Jumat)</label><input class="inp" id="wdO" type="time">
+<label class="lbl">Penarikan tutup (WIB)</label><input class="inp" id="wdC" type="time">
+<label class="lbl">Biaya proses cepat (Rp)</label><input class="inp" id="sFee" type="number">
 <label class="lbl">Pengumuman di beranda (kosongkan untuk menyembunyikan)</label><input class="inp" id="sNote">
 <label class="lbl">Warna tombol</label><input class="inp" id="tBtn" type="color" style="height:46px;padding:4px">
 <label class="lbl">Warna background</label><input class="inp" id="tBg" type="color" style="height:46px;padding:4px">
@@ -164,7 +169,7 @@ $("#gList").onclick=async e=>{
 async function loadWd(){
   $("#wList").innerHTML=`<div class="empty">Memuat...</div>`;
   const d=await rpc("admin_wds",{p_status:$("#wf").value});
-  $("#wList").innerHTML=d.length?d.map(w=>`<div class="item"><div style="min-width:0"><div class="t">${rp(w.amount)} → ${esc(w.dest)}</div><div class="d">@${esc(w.username)} · ${fd(w.created_at)}</div><span class="badge ${w.status}">${ST[w.status]}</span></div>
+  $("#wList").innerHTML=d.length?d.map(w=>`<div class="item"><div style="min-width:0"><div class="t">${rp(w.amount)}${w.fee?" (terima "+rp(w.amount-w.fee)+")":""} → ${esc(w.dest)}</div><div class="d">@${esc(w.username)} · ${fd(w.created_at)} · <b>${w.speed==="fast"?"Cepat":"Lambat (proses Minggu)"}</b></div><span class="badge ${w.status}">${ST[w.status]}</span></div>
   <div class="acts">${w.status==="pending"?`<button class="btn sm g" data-w="${w.id}" data-s="done">Selesai</button><button class="btn sm red" data-w="${w.id}" data-s="rejected">Tolak</button>`:""}</div></div>`).join(""):`<div class="empty">Tidak ada data</div>`;
 }
 $("#wf").onchange=loadWd;
@@ -177,12 +182,14 @@ $("#wList").onclick=async e=>{
 async function loadSet(){
   const {data}=await sb.from("settings").select("value").eq("key","app").maybeSingle();const c=data?.value||{};
   $("#sPass").value=c.pass||"";$("#sPrice").value=c.price??2500;$("#sMin").value=c.min??5000;$("#sMax").value=c.max??25000;$("#sNote").value=c.notice||"";
+  $("#mkO").value=c.make_open||"06:00";$("#mkC").value=c.make_close||"15:00";$("#wdO").value=c.wd_open||"10:00";$("#wdC").value=c.wd_close||"20:00";$("#sFee").value=c.fee_fast??2500;
   const th=c.theme||{};$("#tBtn").value=th.btn||"#ffd43b";$("#tBg").value=th.bg||"#fffef6";$("#tNav").value=th.nav||"#ffd43b";
   $("#pF").value=c.price_fast??"";$("#pM").value=c.price_manual??"";$("#pC").value=c.price_captcha??"";
   try{$("#iSec").value=await rpc("admin_get_secret")}catch(e){}
 }
 $("#sSave").onclick=async()=>{
-  const v={pass:$("#sPass").value.trim(),price:+$("#sPrice").value,min:+$("#sMin").value,max:+$("#sMax").value,notice:$("#sNote").value.trim(),theme:{btn:$("#tBtn").value,bg:$("#tBg").value,nav:$("#tNav").value}};
+  const {data:cur}=await sb.from("settings").select("value").eq("key","app").maybeSingle();
+  const v={...(cur&&cur.value||{}),pass:$("#sPass").value.trim(),price:+$("#sPrice").value,min:+$("#sMin").value,max:+$("#sMax").value,notice:$("#sNote").value.trim(),make_open:$("#mkO").value||"06:00",make_close:$("#mkC").value||"15:00",wd_open:$("#wdO").value||"10:00",wd_close:$("#wdC").value||"20:00",fee_fast:+$("#sFee").value||0,theme:{btn:$("#tBtn").value,bg:$("#tBg").value,nav:$("#tNav").value}};
   [["fast","pF"],["manual","pM"],["captcha","pC"]].forEach(([k,i])=>{const x=$("#"+i).value;if(x!=="")v["price_"+k]=+x});
   if(!v.pass||v.min<=0||v.max<v.min||v.price<0)return toast("Cek kembali isian");
   await rpc("admin_set",{p_key:"app",p_value:v});toast("Pengaturan disimpan");

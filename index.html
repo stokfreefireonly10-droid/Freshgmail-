@@ -8,15 +8,15 @@
 <meta name="description" content="Gmail: setor akun Gmail fresh, dapatkan saldo setiap akun terjual. Tarik saldo Rp5.000 sampai Rp25.000.">
 <meta name="google-site-verification" content="ISI_KODE_DARI_SEARCH_CONSOLE">
 <meta name="keywords" content="jual gmail fresh, jual akun gmail, setor gmail, gmail fresh, cuan gmail">
-<link rel="canonical" href="https://gmailgmailfresh.vercel.app/">
-<meta property="og:title" content="Gmail - Jual Gmail Fresh"><meta property="og:description" content="Setor Gmail fresh, dapat saldo setelah terjual."><meta property="og:type" content="website"><meta property="og:url" content="https://gmailgmailfresh.vercel.app/">
+<link rel="canonical" href="https://www.gmailfresh.biz.id/">
+<meta property="og:title" content="Gmail - Jual Gmail Fresh"><meta property="og:description" content="Setor Gmail fresh, dapat saldo setelah terjual."><meta property="og:type" content="website"><meta property="og:url" content="https://www.gmailfresh.biz.id/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:image" content="https://gmailgmailfresh.vercel.app/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://www.gmailfresh.biz.id/og-image.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Gmail","url":"https://gmailgmailfresh.vercel.app/","description":"Platform setor Gmail fresh dan dapatkan saldo."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Gmail","url":"https://www.gmailfresh.biz.id/","description":"Platform setor Gmail fresh dan dapatkan saldo."}</script>
 <style>
 :root{--btn:#ffd43b;--bgc:#fffef6;--navc:#ffd43b;--bg:var(--bgc);--sq:color-mix(in srgb,var(--bgc) 90%,#808000);--ink:#14130e;--soft:#fff4b8;--mut:#6a684f;--y:#ffd43b;--g:#22c55e;--gd:#15803d;--gl:#d9f7e3;--bad:#dc2626;--badl:#fde2e2;--warn:#a16207;--mono:"Space Mono",ui-monospace,Menlo,monospace;--head:"Space Grotesk","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -81,6 +81,13 @@ a.btn{display:block;text-align:center;text-decoration:none;color:var(--ink)}
 .rk .no{width:30px;height:30px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;background:#fff}
 .rk:nth-child(1) .no{background:var(--btn)}.rk.me{background:var(--soft);border-radius:10px;padding-left:6px}
 button.card{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.chip small{display:block;font-weight:500;color:var(--mut);font-size:11px;margin-top:3px;line-height:1.3}.chip.on small{color:var(--ink)}
+#intro{position:fixed;inset:0;z-index:100;background-color:var(--btn);background-image:linear-gradient(rgba(20,19,14,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(20,19,14,.1) 1px,transparent 1px);background-size:28px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:transform .55s cubic-bezier(.7,0,.3,1)}
+#intro.out{transform:translateY(-100%)}#intro img{width:96px;height:96px;filter:drop-shadow(4px 4px 0 var(--ink))}
+#intro .ty{font-size:clamp(38px,11vw,64px);font-weight:700;letter-spacing:-2px;min-height:1.2em;display:flex;align-items:center}
+#intro .cur{display:inline-block;width:4px;height:.9em;background:var(--ink);margin-left:4px;animation:bl .7s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#intro small{font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;font-size:11px}
 .foot a{color:var(--ink);font-weight:700;margin:0 8px}
 </style>
 </head>
@@ -124,14 +131,17 @@ if(window.gsap&&!RM&&matchMedia("(hover:hover)").matches){
  const hv=(sel,to)=>{document.addEventListener("pointerover",e=>{const t=e.target.closest(sel);if(t&&!t.contains(e.relatedTarget))gsap.to(t,{...to,duration:.25,overwrite:"auto"})});document.addEventListener("pointerout",e=>{const t=e.target.closest(sel);if(t&&!t.contains(e.relatedTarget))gsap.to(t,{scale:1,rotate:0,duration:.25,overwrite:"auto"})})};
  hv(".card",{scale:1.015});hv(".btn",{scale:1.03});hv(".chip",{scale:1.05,rotate:-1});hv(".tile",{scale:1.06});
 }
-function pickM(b,m){wm=m;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));$("#dl").textContent="Nomor "+m}
-const logo=`<div class="logo"><div class="bmark">G</div>Gmail</div>`;
+function pickM(b,m){wm=m;b.parentElement.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));$("#dl").textContent="Nomor "+m}
+const logo=`<div class="logo"><img src="/icon-192.png" alt="" style="width:42px;height:42px">Gmail Fresh</div>`;
 
 async function boot(){
+  let hasS=false;try{hasS=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){}
+  const ip=hasS?null:intro();
   try{const {data}=await sb.from("settings").select("value").eq("key","app").maybeSingle();if(data)cfg={...cfg,...data.value}}catch(e){}
   applyTheme();
   const {data:{session}}=await sb.auth.getSession();
   if(session){await load();if(P)mode="app"}
+  if(ip)await ip;
   draw();
 }
 async function load(){
@@ -166,7 +176,7 @@ function land(){R.innerHTML=`
 <button class="btn" onclick="go('reg')" style="margin-top:22px">Mulai Sekarang</button>
 <p class="mut foot" style="text-align:center;margin-top:26px"><a href="/syarat">Syarat &amp; Ketentuan</a>·<a href="/privasi">Kebijakan Privasi</a><br>© Gmail</p></main>`}
 /* ---------- login & daftar ---------- */
-function authV(reg){R.innerHTML=`<div class="auth"><div onclick="go('land')" style="cursor:pointer;margin-bottom:22px">${logo}</div>
+function authV(reg){R.innerHTML=`<div class="auth"><div onclick="go('land')" style="cursor:pointer;margin-bottom:22px;text-align:center"><img src="/icon-192.png" alt="Gmail Fresh" style="width:84px;height:84px"><div style="font-size:30px;font-weight:700;letter-spacing:-1px;margin-top:6px">Gmail Fresh</div></div>
 <div class="card"><div class="h" style="margin-top:0">${reg?"Daftar":"Masuk"}</div><button class="btn ghost" style="margin-top:0;display:flex;align-items:center;justify-content:center;gap:10px" onclick="googleLogin()"><span style="width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:14px;background:#fff">G</span>Lanjut dengan Google</button><div class="mut" style="text-align:center;margin:14px 0 4px">atau pakai email</div>
 ${reg?`<div class="field"><label>Username</label><input class="inp" id="u" autocomplete="username"></div>`:""}
 <div class="field"><label>Email</label><input class="inp" id="e" type="email" autocomplete="email"></div>
@@ -204,15 +214,10 @@ function appV(){
   if(tab==="home")h+=`${cfg.notice?`<div class="notice">${esc(cfg.notice)}</div>`:""}
   <div class="bal"><div class="mono" style="color:var(--ink)">Halo, ${esc(P.display_name||P.username)}</div><div class="mono" style="color:var(--ink);margin-top:10px">Saldo</div><div class="n">${rp(P.balance)}</div></div>
   <div class="stat"><span style="font-weight:700">Total Gmail disetujui</span><b>${ok}</b></div>
+  <p class="mut" style="margin:10px 0 0">Buat Gmail: ${fmtT(MK()[0])} - ${fmtT(MK()[1])} WIB<br>Penarikan Senin - Jumat: ${fmtT(WD()[0])} - ${fmtT(WD()[1])} WIB</p>
   <div class="tiles"><button class="tile" onclick="tab='make';draw()">${ic('mail')}Buat Gmail</button><button class="tile" onclick="tab='wd';draw()">${ic('wallet')}Penarikan</button><button class="tile" onclick="tab='set';draw()">${ic('gear')}Pengaturan</button></div><button class="btn" onclick="tab='make';draw()" style="margin-top:16px">Buat Gmail</button>`+homeExtra();
   if(tab==="make")h+=makeView();
-  if(tab==="wd")h+=`<div class="card"><div class="h" style="margin-top:0">Penarikan</div>
-  <p class="mut">Saldo: <b>${rp(P.balance)}</b><br>Minimal ${rp(cfg.min)}, maksimal ${rp(cfg.max)}.</p>
-  <div class="field"><label>Metode penarikan</label><div class="chips">${["DANA","OVO","GoPay","ShopeePay"].map(m=>`<button type="button" class="chip ${wm===m?"on":""}" onclick="pickM(this,'${m}')">${m}</button>`).join("")}</div></div>
-  <div class="field"><label id="dl">Nomor ${wm||"e-wallet"}</label><input class="inp" id="dst" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx"></div>
-  <div class="field"><label>Jumlah</label><input class="inp" id="amt" type="number" inputmode="numeric" placeholder="${cfg.min}"></div>
-  <div class="err" id="err"></div><button class="btn" id="go" onclick="doWd()">Tarik Saldo</button></div>
-  <div class="card"><b>Riwayat penarikan</b>${W.length?W.map(w=>`<div class="item"><div><div class="t">${esc(w.dest)}</div><span class="badge ${w.status}">${ST[w.status]}</span></div><div class="amt">${rp(w.amount)}</div></div>`).join(""):`<div class="empty">Belum ada penarikan</div>`}</div>`;
+  if(tab==="wd")h+=wdView();
   if(tab==="set")h+=`<div class="card"><b>Ganti nama / username</b><div class="field" style="margin-top:10px"><input class="inp" id="nm" value="${esc(P.username)}"></div><button class="btn sm" style="margin-top:0" onclick="chName()">Simpan nama</button></div>
   <div class="card"><b>Ganti sandi</b><div class="field" style="margin-top:10px"><label>Sandi baru</label><input class="inp" id="n1" type="password" autocomplete="new-password"></div><div class="field"><label>Konfirmasi sandi baru</label><input class="inp" id="n2" type="password" autocomplete="new-password"></div><button class="btn" style="margin-top:0" onclick="chPass()">Ganti sandi</button></div>
   <button class="btn ghost" onclick="logout(true)">Ganti akun</button><button class="btn ghost" onclick="logout()">Keluar akun</button><button class="btn red" onclick="delAcc()">Hapus akun permanen</button>`;
@@ -228,19 +233,55 @@ async function addG(){
   if(error)return err(error.message);
   toast("Terkirim, menunggu review");await refresh();
 }
+const MK=()=>[cfg.make_open||"06:00",cfg.make_close||"15:00"],WD=()=>[cfg.wd_open||"10:00",cfg.wd_close||"20:00"],FEE=()=>cfg.fee_fast??2500;
+const fmtT=t=>String(t||"").replace(":",".");
+let ws="slow";
+function jkt(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return{dow:g("weekday"),min:(+g("hour")%24)*60+ +g("minute")}}
+const tmin=t=>{const x=String(t||"0:0").split(":");return +x[0]*60+ +x[1]};
+const winOpen=(a,b)=>{const n=jkt().min;return n>=tmin(a)&&n<tmin(b)};
+const wdOpen=()=>!["Sat","Sun"].includes(jkt().dow)&&winOpen(WD()[0],WD()[1]);
+function pickS(b,x){ws=x;b.parentElement.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));updNet()}
+function updNet(){const a=parseInt(v("amt"),10)||0,f=ws==="fast"?FEE():0;$("#net").textContent=a?"Kamu terima "+rp(Math.max(a-f,0))+(f?" (biaya "+rp(f)+")":""):""}
+function wdView(){
+ const open=wdOpen(),f=FEE();
+ return `<div class="card"><div class="h" style="margin-top:0">Penarikan</div>
+ ${open?"":`<div class="notice">Penarikan sedang libur. Buka Senin - Jumat pukul ${fmtT(WD()[0])} - ${fmtT(WD()[1])} WIB.</div>`}
+ <p class="mut">Saldo: <b>${rp(P.balance)}</b><br>Minimal ${rp(cfg.min)}, maksimal ${rp(cfg.max)}.<br>Jam penarikan: Senin - Jumat, ${fmtT(WD()[0])} - ${fmtT(WD()[1])} WIB (Sabtu dan Minggu libur).</p>
+ <div class="field"><label>Metode penarikan</label><div class="chips">${["DANA","OVO","GoPay","ShopeePay"].map(m=>`<button type="button" class="chip ${wm===m?"on":""}" onclick="pickM(this,'${m}')">${m}</button>`).join("")}</div></div>
+ <div class="field"><label id="dl">Nomor ${wm||"e-wallet"}</label><input class="inp" id="dst" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx"></div>
+ <div class="field"><label>Kecepatan proses</label><div class="chips">
+  <button type="button" class="chip ${ws==="fast"?"on":""}" onclick="pickS(this,'fast')">Cepat<small>Biaya ${rp(f)}, diproses di hari penarikan</small></button>
+  <button type="button" class="chip ${ws==="slow"?"on":""}" onclick="pickS(this,'slow')">Lambat<small>Gratis, diproses tiap hari Minggu</small></button></div></div>
+ <div class="field"><label>Jumlah</label><input class="inp" id="amt" type="number" inputmode="numeric" placeholder="${cfg.min}" oninput="updNet()"></div>
+ <div class="mut" id="net" style="margin-bottom:6px"></div>
+ <div class="err" id="err"></div><button class="btn" id="go" onclick="doWd()" ${open?"":"disabled"}>Tarik Saldo</button></div>
+ <div class="card"><b>Riwayat penarikan</b>${W.length?W.map(w=>`<div class="item"><div><div class="t">${esc(w.dest)}</div><span class="badge ${w.status}">${ST[w.status]}</span> <span class="badge">${w.speed==="fast"?"Cepat":"Lambat"}</span></div><div class="amt">${rp(w.amount)}${w.fee?`<br><span class="mut">terima ${rp(w.amount-w.fee)}</span>`:""}</div></div>`).join(""):`<div class="empty">Belum ada penarikan</div>`}</div>`;
+}
 async function doWd(){
-  const a=parseInt(v("amt"),10),n=v("dst").replace(/\D/g,""),d=wm+" "+n;
+  const a=parseInt(v("amt"),10),n=v("dst").replace(/\D/g,""),d=wm+" "+n,f=ws==="fast"?FEE():0;
+  if(!wdOpen())return err("Penarikan libur. Buka Senin - Jumat "+fmtT(WD()[0])+" - "+fmtT(WD()[1])+" WIB");
   if(!wm)return err("Pilih metode penarikan");
   if(n.length<9||n.length>15)return err("Nomor tidak valid");
   if(!a)return err("Isi jumlah");
   if(a<cfg.min)return err("Minimal penarikan "+rp(cfg.min));
   if(a>cfg.max)return err("Maksimal penarikan "+rp(cfg.max));
   if(a>P.balance)return err("Saldo tidak cukup");
+  if(f&&a<=f)return err("Jumlah harus lebih besar dari biaya "+rp(f));
   $("#go").disabled=true;
-  const {error}=await sb.rpc("request_withdraw",{p_amount:a,p_dest:d});
+  const {error}=await sb.rpc("request_withdraw",{p_amount:a,p_dest:d,p_speed:ws});
   if(error)return err(error.message);
   toast("Penarikan diajukan");await refresh();
 }
+function intro(){return new Promise(res=>{
+  try{if(RM||sessionStorage.getItem("gf_intro"))return res()}catch(e){}
+  const o=document.createElement("div");o.id="intro";
+  o.innerHTML='<img src="/icon-192.png" alt=""><div class="ty"><span id="tyt"></span><i class="cur"></i></div><small>Setor Gmail fresh, dapat saldo</small>';
+  document.body.append(o);
+  const T="Gmail Fresh",el=o.querySelector("#tyt");let i=0,done=false;
+  const end=()=>{if(done)return;done=true;try{sessionStorage.setItem("gf_intro","1")}catch(e){}o.classList.add("out");setTimeout(()=>{o.remove();res()},550)};
+  o.onclick=end;
+  const t=setInterval(()=>{el.textContent=T.slice(0,++i);if(i>=T.length){clearInterval(t);setTimeout(end,900)}},110);
+})}
 async function chName(){
   const {error}=await sb.rpc("update_name",{p_name:v("nm")});
   if(error)return toast(error.message);toast("Nama diperbarui");await refresh();
@@ -269,6 +310,7 @@ function homeExtra(){
  <div class="card">${LB.length?LB.map((r,i)=>`<div class="rk ${r.me?"me":""}"><div class="no">${i+1}</div><div style="flex:1"><b>${esc(r.name)}</b>${r.me?" (kamu)":""}</div><span class="amt">${r.total} Gmail</span></div>`).join(""):`<div class="empty">Belum ada peringkat</div>`}</div>`;
 }
 function makeView(){
+ if(!winOpen(MK()[0],MK()[1]))return `<div class="card"><div class="h" style="margin-top:0">Buat Gmail sedang tutup</div><p class="mut">Pembuatan Gmail dibuka setiap hari pukul ${fmtT(MK()[0])} - ${fmtT(MK()[1])} WIB. Silakan kembali saat jam kerja.</p></div>`;
  const pr=k=>rp(cfg["price_"+k]??cfg.price);
  const back=`<button class="btn ghost" style="margin-top:0;margin-bottom:14px" onclick="mk='menu';TK=null;draw()">← Kembali</button>`;
  if(mk==="menu")return `<div class="card"><div class="h" style="margin-top:0">Buat Gmail</div><p class="mut" style="margin:0">Pilih cara pembuatan Gmail.</p></div>
