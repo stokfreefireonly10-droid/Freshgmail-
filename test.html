@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Tes Koneksi</title>
+<style>body{font-family:system-ui;max-width:520px;margin:20px auto;padding:0 14px}input,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box}pre{background:#111;color:#0f0;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-all;font-size:13px}</style></head>
+<body>
+<h3>Tes koneksi Supabase</h3>
+<input id="e" type="email" placeholder="email" value="stokfreefireonly10@gmail.com" autocapitalize="off">
+<input id="p" type="text" placeholder="sandi (terlihat)" value="nabil123" autocapitalize="off">
+<button id="b">Jalankan tes</button>
+<pre id="o">Tekan tombol.</pre>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URL_="https://vmobtidohxtsosmayyui.supabase.co",KEY="sb_publishable_jD7JEPYuaMzPYgWv59s1YA_W7gcI2Hn";
+const sb=supabase.createClient(URL_,KEY),o=document.getElementById("o");
+const log=t=>o.textContent+=t+"\n";
+document.getElementById("b").onclick=async()=>{
+  o.textContent="";
+  log("Project: "+URL_);
+  const email=document.getElementById("e").value.trim(),pw=document.getElementById("p").value;
+  log("Email dikirim: ["+email+"] panjang "+email.length);
+  log("Sandi dikirim: ["+pw+"] panjang "+pw.length);
+  const s=await sb.from("settings").select("value").eq("key","app").maybeSingle();
+  log("\n1) Tabel settings: "+(s.error?"GAGAL -> "+s.error.message+" (project ini BELUM dijalankan schema.sql)":"ADA -> schema.sql sudah jalan di project ini"));
+  const r=await sb.auth.signInWithPassword({email,password:pw});
+  log("\n2) Login: "+(r.error?"GAGAL -> "+r.error.message+" ["+r.error.status+"]":"BERHASIL, user id "+r.data.user.id));
+  if(!r.error){
+    const a=await sb.rpc("is_admin");
+    log("3) is_admin: "+(a.error?a.error.message:a.data));
+    await sb.auth.signOut();
+  }
+};
+</script></body></html>
