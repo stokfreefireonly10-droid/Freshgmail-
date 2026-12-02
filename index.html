@@ -8,12 +8,15 @@
 <meta name="description" content="Gmail: setor akun Gmail fresh, dapatkan saldo setiap akun terjual. Tarik saldo Rp5.000 sampai Rp25.000.">
 <meta name="google-site-verification" content="ISI_KODE_DARI_SEARCH_CONSOLE">
 <meta name="keywords" content="jual gmail fresh, jual akun gmail, setor gmail, gmail fresh, cuan gmail">
-<link rel="canonical" href="https://DOMAINMU.com/">
-<meta property="og:title" content="Gmail - Jual Gmail Fresh"><meta property="og:description" content="Setor Gmail fresh, dapat saldo setelah terjual."><meta property="og:type" content="website"><meta property="og:url" content="https://DOMAINMU.com/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffd43b'/%3E%3Ctext x='50' y='70' font-size='62' font-weight='700' text-anchor='middle' font-family='sans-serif'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="canonical" href="https://gmailgmailfresh.vercel.app/">
+<meta property="og:title" content="Gmail - Jual Gmail Fresh"><meta property="og:description" content="Setor Gmail fresh, dapat saldo setelah terjual."><meta property="og:type" content="website"><meta property="og:url" content="https://gmailgmailfresh.vercel.app/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:image" content="https://gmailgmailfresh.vercel.app/og-image.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Gmail","url":"https://DOMAINMU.com/","description":"Platform setor Gmail fresh dan dapatkan saldo."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Gmail","url":"https://gmailgmailfresh.vercel.app/","description":"Platform setor Gmail fresh dan dapatkan saldo."}</script>
 <style>
 :root{--btn:#ffd43b;--bgc:#fffef6;--navc:#ffd43b;--bg:var(--bgc);--sq:color-mix(in srgb,var(--bgc) 90%,#808000);--ink:#14130e;--soft:#fff4b8;--mut:#6a684f;--y:#ffd43b;--g:#22c55e;--gd:#15803d;--gl:#d9f7e3;--bad:#dc2626;--badl:#fde2e2;--warn:#a16207;--mono:"Space Mono",ui-monospace,Menlo,monospace;--head:"Space Grotesk","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -155,7 +158,7 @@ function land(){R.innerHTML=`
 <p class="mut foot" style="text-align:center;margin-top:26px"><a href="/syarat">Syarat &amp; Ketentuan</a>·<a href="/privasi">Kebijakan Privasi</a><br>© Gmail</p></main>`}
 /* ---------- login & daftar ---------- */
 function authV(reg){R.innerHTML=`<div class="auth"><div onclick="go('land')" style="cursor:pointer;margin-bottom:22px">${logo}</div>
-<div class="card"><div class="h" style="margin-top:0">${reg?"Daftar":"Masuk"}</div>
+<div class="card"><div class="h" style="margin-top:0">${reg?"Daftar":"Masuk"}</div><button class="btn ghost" style="margin-top:0;display:flex;align-items:center;justify-content:center;gap:10px" onclick="googleLogin()"><span style="width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:14px;background:#fff">G</span>Lanjut dengan Google</button><div class="mut" style="text-align:center;margin:14px 0 4px">atau pakai email</div>
 ${reg?`<div class="field"><label>Username</label><input class="inp" id="u" autocomplete="username"></div>`:""}
 <div class="field"><label>Email</label><input class="inp" id="e" type="email" autocomplete="email"></div>
 ${reg?`<div class="field"><label>Nomor telepon aktif</label><input class="inp" id="t" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></div>`:""}
@@ -252,6 +255,7 @@ async function delAcc(){
   if(error)return toast(error.message);
   await sb.auth.signOut();P=null;mode="land";draw();toast("Akun dihapus");
 }
+async function googleLogin(){const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/"}});if(error)toast(error.message)}
 boot();
 </script>
 </body>
