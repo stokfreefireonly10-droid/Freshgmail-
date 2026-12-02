@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}input,
 .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:4px;background:#fff;border:1.5px solid var(--ink)}
 .badge.sold,.badge.done{background:var(--gl);color:var(--gd)}.badge.pending{background:var(--soft);color:var(--warn)}.badge.rejected,.badge.ban{background:var(--badl);color:var(--bad)}.badge.approved{background:#dbeafe;color:#1d4ed8}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
-.filters{display:flex;gap:8px;margin-bottom:14px}.filters select{max-width:170px}
+.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}.filters select{max-width:170px}
 .lbl{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
 .empty{text-align:center;color:var(--mut);padding:26px 0}.err{color:var(--bad);font-weight:700;font-size:13px;min-height:18px;margin:8px 0}
 .mask{position:fixed;inset:0;background:rgba(20,19,14,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -49,7 +49,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}input,
 <div class="tabs" id="tabs"><button data-tab="home" class="on">Ringkasan</button><button data-tab="users">Pengguna</button><button data-tab="gm">Gmail</button><button data-tab="wd">Penarikan</button><button data-tab="set">Pengaturan</button></div>
 <div id="t-home"><div class="grid" id="stats"></div></div>
 <div id="t-users" class="hidden"><input class="inp" id="uq" placeholder="Cari username, email, atau nomor" style="margin-bottom:14px"><div class="list" id="uList"></div></div>
-<div id="t-gm" class="hidden"><div class="filters"><select class="inp" id="gf"><option value="">Semua</option><option value="pending">Menunggu</option><option value="approved">Disetujui</option><option value="sold">Terjual</option><option value="rejected">Ditolak</option></select></div><div class="list" id="gList"></div></div>
+<div id="t-gm" class="hidden"><div class="filters"><select class="inp" id="gf"><option value="">Semua</option><option value="pending">Menunggu</option><option value="approved">Disetujui</option><option value="sold">Terjual</option><option value="rejected">Ditolak</option></select><button class="btn sm g" id="gCopy">Salin Gmail disetujui untuk HomeNokos</button></div><div class="list" id="gList"></div></div>
 <div id="t-wd" class="hidden"><div class="filters"><select class="inp" id="wf"><option value="">Semua</option><option value="pending">Menunggu</option><option value="done">Selesai</option><option value="rejected">Ditolak</option></select></div><div class="list" id="wList"></div></div>
 <div id="t-set" class="hidden"><div class="card">
 <label class="lbl">Sandi wajib Gmail</label><input class="inp" id="sPass">
@@ -142,6 +142,15 @@ async function loadGm(){
   <div class="acts">${g.status==="pending"?`<button class="btn sm g" data-g="${g.id}" data-s="approved">Setujui</button>`:""}${g.status==="pending"||g.status==="approved"?`<button class="btn sm" data-g="${g.id}" data-s="sold">Terjual</button><button class="btn sm red" data-g="${g.id}" data-s="rejected">Tolak</button>`:""}</div></div>`).join(""):`<div class="empty">Tidak ada data</div>`;
 }
 $("#gf").onchange=loadGm;
+$("#gCopy").onclick=async()=>{
+  const d=await rpc("admin_gmails",{p_status:"approved"});
+  const {data:st}=await sb.from("settings").select("value").eq("key","app").maybeSingle();
+  const pw=(st&&st.value&&st.value.pass)||"";
+  if(!d.length)return toast("Belum ada Gmail berstatus Disetujui");
+  const txt=d.map(g=>g.email+"|"+pw).join("\n");
+  try{await navigator.clipboard.writeText(txt);toast(d.length+" Gmail disalin. Tempel di HomeNokos, Tambah stok email.")}
+  catch(e){prompt("Salin teks ini lalu tempel di HomeNokos (Tambah stok email):",txt)}
+};
 $("#gList").onclick=async e=>{
   const b=e.target.closest("[data-g]");if(!b)return;
   if(b.dataset.s==="sold"&&!confirm("Tandai terjual? Saldo pengguna akan langsung cair."))return;
