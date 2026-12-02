@@ -73,6 +73,14 @@ details{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:1
 .tile{background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:12px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chip{padding:12px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:700;box-shadow:3px 3px 0 var(--ink)}.chip.on{background:var(--btn)}
+a.btn{display:block;text-align:center;text-decoration:none;color:var(--ink)}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.fl button{padding:7px 12px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-weight:700;font-size:12px}.fl button.on{background:var(--btn)}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:2px dashed #d8d5b0;font-size:14px}.kv b{word-break:break-all;text-align:right;flex:1}
+.kv button{font-size:12px;padding:5px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--btn);font-weight:700}
+.rk{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px dashed #d8d5b0}.rk:first-child{border-top:0}
+.rk .no{width:30px;height:30px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;background:#fff}
+.rk:nth-child(1) .no{background:var(--btn)}.rk.me{background:var(--soft);border-radius:10px;padding-left:6px}
+button.card{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .foot a{color:var(--ink);font-weight:700;margin:0 8px}
 </style>
 </head>
@@ -94,10 +102,10 @@ const ST={pending:"Menunggu review",approved:"Disetujui · menunggu terjual",sol
 let cfg={pass:"sgsg1122",min:5000,max:25000,price:2500,notice:""},P=null,G=[],W=[],tab="home",mode="land";
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),3000)}
 const v=i=>$("#"+i).value.trim();
-const ICONS={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',wallet:'<path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 7l12-3v3"/><circle cx="17" cy="14" r="1"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
+const ICONS={bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',wallet:'<path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 7l12-3v3"/><circle cx="17" cy="14" r="1"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let lenis=null,wm="";
+let lenis=null,wm="",mk="menu",TK=null,hf="all",LB=[];const KL={fast:"Cepat",manual:"Manual",captcha:"Captcha"};
 if(window.Lenis&&window.gsap&&!RM){lenis=new Lenis({lerp:.1});lenis.on("scroll",()=>window.ScrollTrigger&&ScrollTrigger.update());gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
 const goTop=()=>lenis?lenis.scrollTo(0,{immediate:true}):scrollTo(0,0);
 function applyTheme(){const t=cfg.theme||{},s=document.documentElement.style;if(t.btn)s.setProperty("--btn",t.btn);if(t.bg)s.setProperty("--bgc",t.bg);if(t.nav)s.setProperty("--navc",t.nav);const m=document.querySelector('meta[name=theme-color]');if(m&&t.btn)m.content=t.btn}
@@ -130,6 +138,7 @@ async function load(){
   const {data:{user}}=await sb.auth.getUser();if(!user){P=null;return}
   const [p,g,w]=await Promise.all([sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),sb.from("gmails").select("*").order("id",{ascending:false}),sb.from("withdrawals").select("*").order("id",{ascending:false})]);
   P=p.data;G=g.data||[];W=w.data||[];
+  try{const l=await sb.rpc("leaderboard");LB=l.data||[]}catch(e){LB=[]}
   if(!P){await sb.auth.signOut();return}
   if(P.banned){await sb.auth.signOut();P=null;toast("Akun diblokir")}
 }
@@ -195,14 +204,8 @@ function appV(){
   if(tab==="home")h+=`${cfg.notice?`<div class="notice">${esc(cfg.notice)}</div>`:""}
   <div class="bal"><div class="mono" style="color:var(--ink)">Halo, ${esc(P.display_name||P.username)}</div><div class="mono" style="color:var(--ink);margin-top:10px">Saldo</div><div class="n">${rp(P.balance)}</div></div>
   <div class="stat"><span style="font-weight:700">Total Gmail disetujui</span><b>${ok}</b></div>
-  <div class="tiles"><button class="tile" onclick="tab='make';draw()">${ic('mail')}Buat Gmail</button><button class="tile" onclick="tab='wd';draw()">${ic('wallet')}Penarikan</button><button class="tile" onclick="tab='set';draw()">${ic('gear')}Pengaturan</button></div><button class="btn" onclick="tab='make';draw()" style="margin-top:16px">Buat Gmail</button>`;
-  if(tab==="make")h+=`<div class="card"><div class="h" style="margin-top:0">Buat Gmail</div>
-  <p class="mut">Buat akun Gmail baru memakai sandi wajib ini, lalu isi alamatnya di bawah.</p>
-  <div class="field"><label>Sandi wajib</label><input class="inp" id="pw" value="${esc(cfg.pass)}" readonly onclick="this.select()"></div>
-  <div class="field"><label>Gmail</label><input class="inp" id="gm" type="email" placeholder="nama@gmail.com" autocapitalize="off"></div>
-  <div class="err" id="err"></div><button class="btn" id="go" onclick="addG()">Kirim Gmail</button>
-  <p class="mut" style="margin-top:12px">Saldo ${rp(cfg.price)} per Gmail tidak langsung cair. Saldo masuk setelah Gmail dibeli di HomeNokos.</p></div>
-  <div class="card"><b>Riwayat Gmail</b>${G.length?G.map(g=>`<div class="item"><div><div class="t">${esc(g.email)}</div><span class="badge ${g.status}">${ST[g.status]}</span></div><span class="mono">${fd(g.created_at)}</span></div>`).join(""):`<div class="empty">Belum ada Gmail</div>`}</div>`;
+  <div class="tiles"><button class="tile" onclick="tab='make';draw()">${ic('mail')}Buat Gmail</button><button class="tile" onclick="tab='wd';draw()">${ic('wallet')}Penarikan</button><button class="tile" onclick="tab='set';draw()">${ic('gear')}Pengaturan</button></div><button class="btn" onclick="tab='make';draw()" style="margin-top:16px">Buat Gmail</button>`+homeExtra();
+  if(tab==="make")h+=makeView();
   if(tab==="wd")h+=`<div class="card"><div class="h" style="margin-top:0">Penarikan</div>
   <p class="mut">Saldo: <b>${rp(P.balance)}</b><br>Minimal ${rp(cfg.min)}, maksimal ${rp(cfg.max)}.</p>
   <div class="field"><label>Metode penarikan</label><div class="chips">${["DANA","OVO","GoPay","ShopeePay"].map(m=>`<button type="button" class="chip ${wm===m?"on":""}" onclick="pickM(this,'${m}')">${m}</button>`).join("")}</div></div>
@@ -221,7 +224,7 @@ async function addG(){
   const e=v("gm").toLowerCase();
   if(!/^[a-z0-9.]{6,30}@gmail\.com$/.test(e))return err("Masukkan alamat @gmail.com yang valid");
   $("#go").disabled=true;
-  const {error}=await sb.rpc("submit_gmail",{p_email:e});
+  const {error}=await sb.rpc("submit_gmail",{p_email:e,p_kind:mk==="captcha"?"captcha":"manual"});
   if(error)return err(error.message);
   toast("Terkirim, menunggu review");await refresh();
 }
@@ -254,6 +257,53 @@ async function delAcc(){
   const {error}=await sb.rpc("delete_account");
   if(error)return toast(error.message);
   await sb.auth.signOut();P=null;mode="land";draw();toast("Akun dihapus");
+}
+function homeExtra(){
+ const F=[["all","Semua"],["approved","Disetujui"],["pending","Menunggu"],["sold","Terjual"],["rejected","Ditolak"]];
+ const L=G.filter(g=>hf==="all"||g.status===hf);
+ return `<a class="btn g" href="https://www.homenokos.my.id/" target="_blank" rel="noopener" style="margin-top:16px">Beli Nokos</a>
+ <div class="h">Riwayat Gmail</div>
+ <div class="fl">${F.map(f=>`<button class="${hf===f[0]?"on":""}" onclick="hf='${f[0]}';draw()">${f[1]}</button>`).join("")}</div>
+ <div class="card">${L.length?L.map(g=>`<div class="item"><div><div class="t">${esc(g.email)}</div><span class="badge ${g.status}">${ST[g.status]}</span> <span class="badge">${KL[g.kind]||"Manual"}</span></div><span class="mono">${fd(g.created_at)}</span></div>`).join(""):`<div class="empty">Belum ada Gmail</div>`}</div>
+ <div class="h">Peringkat</div>
+ <div class="card">${LB.length?LB.map((r,i)=>`<div class="rk ${r.me?"me":""}"><div class="no">${i+1}</div><div style="flex:1"><b>${esc(r.name)}</b>${r.me?" (kamu)":""}</div><span class="amt">${r.total} Gmail</span></div>`).join(""):`<div class="empty">Belum ada peringkat</div>`}</div>`;
+}
+function makeView(){
+ const pr=k=>rp(cfg["price_"+k]??cfg.price);
+ const back=`<button class="btn ghost" style="margin-top:0;margin-bottom:14px" onclick="mk='menu';TK=null;draw()">← Kembali</button>`;
+ if(mk==="menu")return `<div class="card"><div class="h" style="margin-top:0">Buat Gmail</div><p class="mut" style="margin:0">Pilih cara pembuatan Gmail.</p></div>
+ <button class="card" onclick="pickMk('fast')"><div style="display:flex;gap:12px;align-items:center">${ic("bolt")}<div><b>Gmail Cepat</b><div class="mut">Data akun diberikan otomatis. Daftar sesuai data, lalu tekan Selesai. ${pr("fast")} per akun.</div></div></div></button>
+ <button class="card" onclick="pickMk('manual')"><div style="display:flex;gap:12px;align-items:center">${ic("mail")}<div><b>Gmail Manual</b><div class="mut">Buat sendiri dengan sandi wajib, lalu isi alamatnya. ${pr("manual")} per akun.</div></div></div></button>
+ <button class="card" onclick="pickMk('captcha')"><div style="display:flex;gap:12px;align-items:center">${ic("shield")}<div><b>Gmail Captcha</b><div class="mut">Khusus Gmail yang meminta captcha atau verifikasi. ${pr("captcha")} per akun.</div></div></div></button>`;
+ if(mk==="fast"){
+  if(!TK)return back+`<div class="card"><div class="empty">Menyiapkan tugas...</div></div>`;
+  const row=(l,val,c)=>`<div class="kv"><span>${l}</span><b>${val}</b>${c?`<button data-v="${esc(c)}" onclick="cp(this.dataset.v)">Salin</button>`:""}</div>`;
+  return back+`<div class="card"><b>New Task (TASK-ID: ${esc(TK.id)})</b><div class="mono" style="margin:8px 0">━━━━━━━━━━━━━━━━━━</div>
+  <p class="mut">Daftarkan akun Gmail menggunakan data di bawah ini dan dapatkan <b>${rp(TK.price)}</b> untuk setiap akun.</p>
+  ${row("👤 Nama depan",esc(TK.first_name),TK.first_name)}${row("👤 Nama belakang","❌ Tidak perlu diisi")}${row("📧 Email",esc(TK.email),TK.email)}${row("🔑 Password",esc(TK.pass),TK.pass)}${row("📅 Tahun lahir",esc(TK.birth_year))}
+  <div class="notice" style="margin-top:14px;line-height:1.6">⚠️ PERHATIAN!<br>❗Pastikan alamat email &amp; password sesuai dengan data di atas.<br>❗Otak-atik akun yang sudah disetor = banned permanen dari seluruh komunitas.<br>🔒 Pakai data yang sudah ditentukan, jika tidak akun tidak akan dibayar.</div>
+  <div class="field"><label>Email lain (isi hanya jika Google menolak email di atas)</label><input class="inp" id="alt" type="email" placeholder="nama@gmail.com" autocapitalize="off"></div>
+  <div class="err" id="err"></div><button class="btn g" id="go" onclick="finTask()">Selesai</button><button class="btn ghost" onclick="chgTask()">Ganti data</button></div>`;
+ }
+ const cap=mk==="captcha";
+ return back+`<div class="card"><div class="h" style="margin-top:0">${cap?"Gmail Captcha":"Gmail Manual"}</div>
+ <div class="notice" data-v="${esc(cfg.pass)}" onclick="cp(this.dataset.v)" style="cursor:pointer">Sandi wajib: <b>${esc(cfg.pass)}</b> (ketuk untuk salin)</div>
+ <p class="mut">${cap?"Untuk Gmail yang meminta captcha atau verifikasi. Selesaikan verifikasinya sendiri, lalu kirim alamatnya di sini.":"Buat Gmail sendiri dengan sandi wajib di atas, lalu isi alamatnya di bawah."}</p>
+ <div class="field"><label>Gmail</label><input class="inp" id="gm" type="email" placeholder="nama@gmail.com" autocapitalize="off"></div>
+ <div class="err" id="err"></div><button class="btn" id="go" onclick="addG()">Kirim Gmail</button>
+ <p class="mut" style="margin-top:12px">Saldo ${pr(mk)} per Gmail tidak langsung cair. Saldo masuk setelah Gmail dibeli di HomeNokos.</p></div>`;
+}
+function cp(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Disalin"),()=>toast("Gagal menyalin"))}
+function pickMk(m){mk=m;TK=null;draw();goTop();if(m==="fast")getTask()}
+async function getTask(){const {data,error}=await sb.rpc("new_task");if(error){toast(error.message);mk="menu";return draw()}TK=data;draw()}
+async function chgTask(){await sb.rpc("cancel_task");TK=null;draw();getTask()}
+async function finTask(){
+  const alt=v("alt").toLowerCase();
+  if(alt&&!/^[a-z0-9.]{6,30}@gmail\.com$/.test(alt))return err("Email lain tidak valid");
+  $("#go").disabled=true;
+  const {error}=await sb.rpc("finish_task",{p_id:TK.id,p_email:alt||null});
+  if(error)return err(error.message);
+  toast("Terkirim, menunggu review");mk="menu";TK=null;await refresh();
 }
 async function googleLogin(){const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/"}});if(error)toast(error.message)}
 boot();
